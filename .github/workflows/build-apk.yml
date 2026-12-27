@@ -13,23 +13,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        run: |
-          echo "ANDROID_SDK_ROOT=" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q commandlinetools-linux-*.zip -d $HOME/android-sdk
-          yes | $HOME/android-sdk/cmdline-tools/bin/sdkmanager --sdk_root=$HOME/android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools"
-
       - name: Build APK
         run: |
+          export ANDROID_HOME=$ANDROID_SDK_ROOT
           mkdir -p app/src/main/java/com/viraltube/app
           cp MainActivity.java app/src/main/java/com/viraltube/app/
           cp AndroidManifest.xml app/src/main/
+          
           cat > settings.gradle <<'EOF'
           rootProject.name = "ViralTube"
           include ':app'
           EOF
+          
           cat > build.gradle <<'EOF'
           buildscript {
               repositories { google(); mavenCentral() }
@@ -37,6 +32,7 @@ jobs:
           }
           allprojects { repositories { google(); mavenCentral() } }
           EOF
+          
           cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
           android {
@@ -51,8 +47,9 @@ jobs:
               }
           }
           EOF
+          
           gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
