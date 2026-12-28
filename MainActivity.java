@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         webView.setWebViewClient(new WebViewClient());
         // IMPORTANT: Yahan apna Streamlit app ka URL daalo
-        webView.loadUrl("https://viraltube-final-chg.streamlit.app");
+        webView.loadUrl("https://viraltube-final-chgxvhsow9gwumn24jtfjf.streamlit.app");
         setContentView(webView);
     }
 }
